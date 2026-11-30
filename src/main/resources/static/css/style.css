@@ -1,0 +1,329 @@
+/* ============================================================
+   STRATIFY - CORPORATE DARK & GOLD THEME (BOOTSTRAP 5 ENHANCED)
+   ============================================================ */
+
+:root {
+    --stf-bg-dark: #0a0e17;
+    --stf-bg-surface: #111827;
+    --stf-bg-card: #1f2937;
+    --stf-border: #374151;
+    --stf-border-subtle: #2d3748;
+
+    --stf-gold: #f59e0b;
+    --stf-gold-hover: #d97706;
+    --stf-gold-light: #fef3c7;
+    --stf-gold-glow: rgba(245, 158, 11, 0.25);
+
+    --stf-text-primary: #ffffff;
+    --stf-text-secondary: #cbd5e1;
+    --stf-text-muted: #94a3b8;
+}
+
+body {
+    background-color: var(--stf-bg-dark) !important;
+    color: var(--stf-text-primary) !important;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+/* Background grid effect */
+.bg-grid-pattern {
+    background-image: radial-gradient(rgba(245, 158, 11, 0.08) 1px, transparent 1px);
+    background-size: 30px 30px;
+}
+
+/* Navbar */
+.navbar-stratify {
+    background-color: rgba(17, 24, 39, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--stf-border);
+}
+
+.brand-text {
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--stf-gold) !important;
+}
+
+/* Cards */
+.card-stratify {
+    background-color: var(--stf-bg-card) !important;
+    border: 1px solid var(--stf-border) !important;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+.card-stratify .card-header {
+    background-color: rgba(17, 24, 39, 0.6) !important;
+    border-bottom: 1px solid var(--stf-border) !important;
+    font-weight: 600;
+}
+
+/* Typography & Visibility Highlights (Nunca texto negro en fondo oscuro) */
+.prod-name {
+    color: #ffffff !important;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.prod-price {
+    color: #fbbf24 !important;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.prod-code {
+    color: #38bdf8 !important;
+    font-weight: 700;
+}
+
+/* Buttons */
+.btn-gold {
+    background-color: var(--stf-gold) !important;
+    border-color: var(--stf-gold) !important;
+    color: #000000 !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-gold:hover {
+    background-color: var(--stf-gold-hover) !important;
+    border-color: var(--stf-gold-hover) !important;
+    color: #000000 !important;
+    box-shadow: 0 0 15px var(--stf-gold-glow);
+}
+
+.btn-outline-gold {
+    background-color: transparent !important;
+    border-color: var(--stf-gold) !important;
+    color: var(--stf-gold) !important;
+    font-weight: 600;
+}
+
+.btn-outline-gold:hover {
+    background-color: var(--stf-gold) !important;
+    color: #000000 !important;
+}
+
+/* Form Controls */
+.form-control-dark, .form-select-dark {
+    background-color: #111827 !important;
+    border: 1px solid var(--stf-border) !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+}
+
+.form-control-dark:focus, .form-select-dark:focus {
+    background-color: #111827 !important;
+    border-color: var(--stf-gold) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 0.25rem var(--stf-gold-glow) !important;
+}
+
+.form-control-dark::placeholder {
+    color: #64748b;
+}
+
+/* Badges */
+.badge-gold {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.badge-active {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-inactive {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.badge-pending {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* Stat Cards */
+.stat-card {
+    background-color: var(--stf-bg-card);
+    border: 1px solid var(--stf-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--stf-gold);
+}
+
+.stat-card .stat-icon {
+    font-size: 2.2rem;
+    color: var(--stf-gold);
+    opacity: 0.85;
+}
+
+.stat-card .stat-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Tables - Visibilidad Total */
+.table-stratify {
+    color: #ffffff !important;
+    background-color: var(--stf-bg-surface) !important;
+    border-color: var(--stf-border) !important;
+}
+
+.table-stratify th {
+    background-color: rgba(17, 24, 39, 0.9) !important;
+    color: #cbd5e1 !important;
+    font-weight: 600;
+    border-bottom: 2px solid var(--stf-border) !important;
+}
+
+.table-stratify td {
+    background-color: transparent !important;
+    color: #f8fafc !important;
+    border-bottom: 1px solid var(--stf-border) !important;
+    vertical-align: middle;
+}
+
+.table-stratify tbody tr:hover td {
+    background-color: rgba(245, 158, 11, 0.08) !important;
+}
+
+/* Nav Tabs */
+.nav-tabs-stratify {
+    border-bottom: 2px solid var(--stf-border);
+}
+
+.nav-tabs-stratify .nav-link {
+    color: #94a3b8;
+    border: none;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px 8px 0 0;
+    transition: all 0.2s ease;
+}
+
+.nav-tabs-stratify .nav-link:hover {
+    color: var(--stf-gold);
+    background-color: rgba(245, 158, 11, 0.05);
+}
+
+.nav-tabs-stratify .nav-link.active {
+    color: var(--stf-gold) !important;
+    background-color: var(--stf-bg-card) !important;
+    border-bottom: 2px solid var(--stf-gold);
+}
+
+/* Modals */
+.modal-content-stratify {
+    background-color: var(--stf-bg-card) !important;
+    border: 1px solid var(--stf-border) !important;
+    color: #ffffff !important;
+    border-radius: 14px;
+}
+
+.modal-content-stratify .modal-header {
+    border-bottom: 1px solid var(--stf-border) !important;
+}
+
+.modal-content-stratify .modal-footer {
+    border-top: 1px solid var(--stf-border) !important;
+}
+/* Corrección del menú desplegable de tipo de documento */
+
+#reg-tipoDoc {
+    color: #ffffff !important;
+    background-color: #111827 !important;
+}
+
+#reg-tipoDoc option {
+    color: #ffffff !important;
+    background-color: #111827 !important;
+}
+
+#reg-tipoDoc option:disabled {
+    color: #9ca3af !important;
+}
+
+/* Notificaciones personalizadas: exclusivamente portal de usuario */
+#modalNotificacionUsuario .modal-dialog { max-width: 420px; }
+#modalNotificacionUsuario .stf-notificacion-icono {
+    width: 76px;
+    height: 76px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+}
+#modalNotificacionUsuario .stf-notificacion-icono.exito { color: #34d399; }
+#modalNotificacionUsuario .stf-notificacion-icono.error { color: #f87171; }
+#modalNotificacionUsuario .stf-notificacion-icono.aviso { color: var(--stf-gold); }
+#modalNotificacionUsuario .stf-notificacion-mensaje {
+    color: var(--stf-text-secondary);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* Notificaciones del administrador */
+#modalNotificacionAdmin .modal-dialog { max-width: 420px; }
+#modalNotificacionAdmin .stf-notificacion-icono {
+    width: 76px;
+    height: 76px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+}
+#modalNotificacionAdmin .stf-notificacion-icono.exito { color: #34d399; }
+#modalNotificacionAdmin .stf-notificacion-icono.error { color: #f87171; }
+#modalNotificacionAdmin .stf-notificacion-icono.aviso { color: var(--stf-gold); }
+#modalNotificacionAdmin .stf-notificacion-mensaje {
+    color: var(--stf-text-secondary);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+/* Notificaciones del proveedor */
+#modalNotificacionProveedor .modal-dialog { max-width: 420px; }
+#modalNotificacionProveedor .stf-notificacion-icono {
+    width: 76px;
+    height: 76px;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+}
+#modalNotificacionProveedor .stf-notificacion-icono.exito { color: #34d399; }
+#modalNotificacionProveedor .stf-notificacion-icono.error { color: #f87171; }
+#modalNotificacionProveedor .stf-notificacion-icono.aviso { color: var(--stf-gold); }
+#modalNotificacionProveedor .stf-notificacion-mensaje {
+    color: var(--stf-text-secondary);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
