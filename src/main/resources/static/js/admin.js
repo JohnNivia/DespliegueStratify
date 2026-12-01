@@ -533,6 +533,30 @@ document.addEventListener('DOMContentLoaded', function () {
     const historialTab = document.getElementById('historial-tab');
     if (historialTab) {
         historialTab.addEventListener('shown.bs.tab', async function () {
+            const adminContainer = document.getElementById('historial-admin-container');
+            if (adminContainer) {
+                adminContainer.textContent = 'Cargando auditoría administrativa...';
+                try {
+                    const respuesta = await fetch('/api/historial/admin');
+                    if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
+                    const auditoria = await respuesta.json();
+                    if (!auditoria.success || !Array.isArray(auditoria.data)) throw new Error('Respuesta inválida');
+                    if (!auditoria.data.length) {
+                        adminContainer.textContent = 'Todavía no hay acciones registradas.';
+                    } else {
+                        adminContainer.innerHTML = '<div class="table-responsive"><table class="table table-stratify table-hover mb-0"><thead><tr><th>Fecha / Hora</th><th>Administrador / Actor</th><th>Acción</th><th>Registro afectado</th></tr></thead><tbody></tbody></table></div>';
+                        const tbody = adminContainer.querySelector('tbody');
+                        auditoria.data.forEach(evento => {
+                            const fila = tbody.insertRow();
+                            [evento.fechaHora ? evento.fechaHora.replace('T', ' ').substring(0, 19) : '', evento.usuario, evento.accion, evento.afectado].forEach(valor => {
+                                fila.insertCell().textContent = valor ?? '';
+                            });
+                        });
+                    }
+                } catch (error) {
+                    adminContainer.textContent = 'No se pudo cargar la auditoría administrativa.';
+                }
+            }
             const container = document.getElementById('historial-container');
             if (!container) return;
 

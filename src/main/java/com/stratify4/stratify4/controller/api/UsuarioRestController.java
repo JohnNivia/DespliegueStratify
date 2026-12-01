@@ -6,6 +6,8 @@ import com.stratify4.stratify4.dto.UsuarioRegistroDTO;
 import com.stratify4.stratify4.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import com.stratify4.stratify4.service.AuditoriaAdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +20,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioRestController {
+    @Autowired
+    private AuditoriaAdminService auditoria;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -37,6 +41,7 @@ public class UsuarioRestController {
                         .body(ApiResponse.error("Usuario no encontrado con ID: " + id)));
     }
 
+    @Transactional
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR', 'Administrador')")
     public ResponseEntity<ApiResponse<UsuarioDTO>> crearUsuarioAdmin(@RequestBody Map<String, Object> payload) {
@@ -59,10 +64,12 @@ public class UsuarioRestController {
                 .build();
 
         UsuarioDTO creado = usuarioService.crearUsuarioAdmin(dto, password);
+        auditoria.registrar("CREAR_USUARIO", "Usuario #" + creado.getIdUsuario() + " " + creado.getEmail());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Usuario creado exitosamente", creado));
     }
 
+    @Transactional
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR', 'Administrador')")
     public ResponseEntity<ApiResponse<UsuarioDTO>> actualizarUsuarioAdmin(@PathVariable Integer id,
@@ -84,10 +91,18 @@ public class UsuarioRestController {
                 .estado(estado)
                 .build();
 
+        UsuarioDTO anterior = usuarioService.buscarDTOPorId(id).orElseThrow();
         UsuarioDTO actualizado = usuarioService.actualizarUsuarioAdmin(id, dto, password);
+        String objetivo = "Usuario #" + id + " " + actualizado.getEmail();
+        auditoria.registrar("EDITAR_USUARIO", objetivo);
+        if (!java.util.Objects.equals(anterior.getRolId(), actualizado.getRolId()))
+            auditoria.registrar("CAMBIAR_ROL", "Usuario #" + id + ": " + anterior.getRolNombre() + " -> " + actualizado.getRolNombre());
+        if (!java.util.Objects.equals(anterior.getEstado(), actualizado.getEstado()))
+            auditoria.registrar(Boolean.TRUE.equals(actualizado.getEstado()) ? "ACTIVAR_USUARIO" : "DESACTIVAR_USUARIO", objetivo);
         return ResponseEntity.ok(ApiResponse.ok("Usuario actualizado exitosamente", actualizado));
     }
 
+    @Transactional
     @PostMapping("/registro")
     public ResponseEntity<ApiResponse<UsuarioDTO>> registrar(@Valid @RequestBody UsuarioRegistroDTO dto) {
         var usuario = usuarioService.registrar(dto);
@@ -95,22 +110,30 @@ public class UsuarioRestController {
                 .body(ApiResponse.ok("Usuario registrado exitosamente", usuarioService.convertirADTO(usuario)));
     }
 
+    @Transactional
     @PatchMapping("/{id}/estado")
     @PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR', 'Administrador')")
     public ResponseEntity<ApiResponse<String>> cambiarEstado(@PathVariable Integer id,
                                                              @RequestParam Boolean activo) {
+        var anterior = usuarioService.buscarDTOPorId(id);
         boolean ok = usuarioService.cambiarEstado(id, activo);
         if (ok) {
+            if (anterior.isPresent() && !java.util.Objects.equals(anterior.get().getEstado(), activo))
+                auditoria.registrar(activo ? "ACTIVAR_USUARIO" : "DESACTIVAR_USUARIO", "Usuario #" + id + " " + anterior.get().getEmail());
             return ResponseEntity.ok(ApiResponse.ok("Estado de usuario actualizado a: " + (activo ? "Activo" : "Inactivo"), null));
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error("Usuario no encontrado"));
     }
 
+    @Transactional
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR', 'Administrador')")
     public ResponseEntity<ApiResponse<Void>> eliminar(@PathVariable Integer id) {
+        var anterior = usuarioService.buscarDTOPorId(id);
+        if (anterior.isEmpty()) return ResponseEntity.notFound().build();
         usuarioService.eliminar(id);
+        auditoria.registrar("ELIMINAR_USUARIO", "Usuario #" + id + " " + anterior.get().getEmail());
         return ResponseEntity.ok(ApiResponse.ok("Usuario eliminado exitosamente", null));
     }
 
@@ -128,6 +151,7 @@ public class UsuarioRestController {
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error("Perfil no encontrado")));
     }
 
+    @Transactional
     @PutMapping("/perfil")
     public ResponseEntity<ApiResponse<UsuarioDTO>> actualizarMiPerfil(@RequestBody Map<String, Object> payload,
                                                                       Authentication authentication) {
@@ -140,6 +164,7 @@ public class UsuarioRestController {
         String password = (String) payload.get("password");
 
         UsuarioDTO actualizado = usuarioService.actualizarPerfil(authentication.getName(), nombre, apellido, numeroDoc, password);
+        auditoria.registrar("EDITAR_PERFIL", "Usuario #" + actualizado.getIdUsuario());
         return ResponseEntity.ok(ApiResponse.ok("Perfil actualizado correctamente", actualizado));
     }
 }

@@ -263,15 +263,6 @@ public class UsuarioService {
             u.setEstado(nuevoEstado);
             usuarioRepository.save(u);
 
-            try {
-                HistorialAdmin historial = new HistorialAdmin();
-                historial.setAccion(nuevoEstado ? "ACTIVAR_USUARIO" : "DESACTIVAR_USUARIO");
-                historial.setUsuario("Admin");
-                historial.setAfectado("Usuario ID: " + u.getIdUsuario());
-                historial.setFechaHora(LocalDateTime.now());
-                historialAdminRepository.save(historial);
-            } catch (Exception ignored) {}
-
             return true;
         }
         return false;

@@ -23,6 +23,7 @@ public class HistorialRestController {
     @Autowired
     private HistorialCambiosService historialCambiosService;
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN', 'ADMINISTRADOR', 'Administrador')")
     @GetMapping("/admin")
     public ResponseEntity<ApiResponse<List<HistorialAdmin>>> listarAdmin() {
         return ResponseEntity.ok(ApiResponse.ok(historialAdminService.listarTodos()));

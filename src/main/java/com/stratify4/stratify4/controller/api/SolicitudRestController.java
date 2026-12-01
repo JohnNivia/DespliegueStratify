@@ -4,6 +4,8 @@ import com.stratify4.stratify4.dto.ApiResponse;
 import com.stratify4.stratify4.dto.SolicitudDTO;
 import com.stratify4.stratify4.service.SolicitudService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import com.stratify4.stratify4.service.AuditoriaAdminService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -15,6 +17,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/solicitudes")
 public class SolicitudRestController {
+    @Autowired
+    private AuditoriaAdminService auditoria;
 
     @Autowired
     private SolicitudService solicitudService;
@@ -42,6 +46,7 @@ public class SolicitudRestController {
         return ResponseEntity.ok(ApiResponse.ok(lista));
     }
 
+    @Transactional
     @PostMapping
     public ResponseEntity<ApiResponse<SolicitudDTO>> crear(@RequestBody Map<String, Object> payload,
                                                            Authentication authentication) {
@@ -53,16 +58,19 @@ public class SolicitudRestController {
         Integer cantidad = Integer.valueOf(payload.get("cantidad").toString());
 
         SolicitudDTO dto = solicitudService.crearSolicitud(productoId, cantidad, authentication.getName());
+        auditoria.registrar("CREAR_SOLICITUD", "Producto #" + productoId + ", cantidad: " + cantidad);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Solicitud de reabastecimiento creada exitosamente", dto));
     }
 
+    @Transactional
     @PatchMapping("/{id}/estado")
     public ResponseEntity<ApiResponse<SolicitudDTO>> actualizarEstado(@PathVariable Integer id,
                                                                       @RequestParam String estado,
                                                                       Authentication authentication) {
         String email = (authentication != null) ? authentication.getName() : "Sistema";
         SolicitudDTO actualizada = solicitudService.actualizarEstado(id, estado, email);
+        auditoria.registrar("CAMBIAR_ESTADO_SOLICITUD", "Solicitud #" + id + ": " + estado);
         return ResponseEntity.ok(ApiResponse.ok("Solicitud actualizada a: " + estado, actualizada));
     }
 }

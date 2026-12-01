@@ -15,7 +15,7 @@ public class HistorialAdminService {
     @Autowired
     private HistorialAdminRepository historialAdminRepository;
 
-    public List<HistorialAdmin> listarTodos() { return historialAdminRepository.findAll(); }
+    public List<HistorialAdmin> listarTodos() { return historialAdminRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Order.desc("fechaHora"), org.springframework.data.domain.Sort.Order.desc("idHistorial"))); }
     public Optional<HistorialAdmin> buscarPorId(Integer id) { return historialAdminRepository.findById(id); }
     public HistorialAdmin guardar(HistorialAdmin historial) { return historialAdminRepository.save(historial); }
     public void eliminar(Integer id) { historialAdminRepository.deleteById(id); }
