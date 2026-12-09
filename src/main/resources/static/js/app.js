@@ -84,6 +84,14 @@ document.addEventListener('DOMContentLoaded', function () {
         fecha.setCustomValidity(fecha.value && (fecha.value < fecha.min || fecha.value > fecha.max)
             ? 'Debes tener entre 18 y 120 años.' : '');
         const pass = registro.querySelector('#reg-password');
+        const clave = pass.value;
+        const cumple = clave.length >= 8 && /\p{Lu}/u.test(clave) && /[\p{P}\p{S}]/u.test(clave);
+        const demasiadoLarga = new TextEncoder().encode(clave).length > 72;
+        const mensaje = demasiadoLarga ? 'La contraseña no puede superar 72 bytes en UTF-8.'
+            : 'La contraseña debe tener mínimo 8 caracteres, una mayúscula y un carácter especial.';
+        pass.setCustomValidity(clave && (!cumple || demasiadoLarga) ? mensaje : '');
+        const feedback = document.getElementById('regPasswordFeedback');
+        if (feedback) feedback.textContent = mensaje;
         const confirm = registro.querySelector('#reg-confirmPassword');
         confirm.setCustomValidity(pass.value !== confirm.value ? 'Las contraseñas no coinciden' : '');
     }

@@ -38,7 +38,8 @@ public class UsuarioRegistroDTO {
     private String email;
 
     @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, max = 100, message = "La contraseña debe tener al menos 6 caracteres")
+    @Size(min = 8, max = 100, message = "La contraseña debe tener entre 8 y 100 caracteres")
+    @Pattern(regexp = "(?s)(?=.*\\p{Lu})(?=.*[\\p{P}\\p{S}]).*", message = "La contraseña debe tener mínimo 8 caracteres, una mayúscula y un carácter especial.")
     private String password;
 
     @NotBlank(message = "La fecha de nacimiento es obligatoria")

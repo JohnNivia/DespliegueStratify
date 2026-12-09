@@ -80,6 +80,14 @@ public class UsuarioService {
         if (dto == null) {
             throw new IllegalArgumentException("Los datos de registro no pueden estar vacíos.");
         }
+        String claveRegistro = dto.getPassword();
+        if (claveRegistro == null || claveRegistro.length() < 8 || claveRegistro.length() > 100
+                || !claveRegistro.matches("(?s)(?=.*\\p{Lu})(?=.*[\\p{P}\\p{S}]).*") ) {
+            throw new IllegalArgumentException("La contraseña debe tener mínimo 8 caracteres, una mayúscula y un carácter especial.");
+        }
+        if (claveRegistro.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("La contraseña no puede superar 72 bytes en UTF-8.");
+        }
         if (dto.getNombre() == null || !dto.getNombre().trim().matches("\\p{L}(?:[\\p{L} ]*\\p{L})") || dto.getNombre().trim().length() > 100) {
             throw new IllegalArgumentException("El nombre debe tener entre 2 y 100 caracteres, solo letras y espacios.");
         }

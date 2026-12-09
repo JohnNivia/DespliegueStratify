@@ -49,14 +49,14 @@
         <!-- Hero Text -->
         <div class="col-lg-6">
             <div class="badge badge-gold px-3 py-2 rounded-pill mb-3">
-                <i class="bi bi-shield-lock-fill me-1"></i> Plataforma Empresarial Segura (Spring Security 6)
+                <i class="bi bi-shield-lock-fill me-1"></i> Plataforma Empresarial Segura
             </div>
             <h1 class="display-4 fw-bold text-white mb-3">
                 Control Integral de <span class="text-warning">Inventarios</span> y Suministros
             </h1>
             <p class="lead text-secondary mb-4">
-                Arquitectura profesional de alto rendimiento: separación estricta de Vistas MVC y Datos REST API,
-                sincronización transaccional en tiempo real y gobernanza de accesos por roles.
+                Arquitectura profesional de alto rendimiento: ,
+                sincronización transaccional en tiempo real .
             </p>
 
             <div class="row g-3 text-secondary mb-4">
@@ -70,12 +70,9 @@
                 </div>
                 <div class="col-sm-6 d-flex align-items-center gap-2">
                     <i class="bi bi-check-circle-fill text-warning fs-5"></i>
-                    <span class="text-white">Restricciones y seguridad RBAC</span>
+                    <span class="text-white">Restricciones y seguridad C</span>
                 </div>
-                <div class="col-sm-6 d-flex align-items-center gap-2">
-                    <i class="bi bi-check-circle-fill text-warning fs-5"></i>
-                    <span class="text-white">REST API desacoplada con DTOs</span>
-                </div>
+
             </div>
         </div>
 
@@ -217,7 +214,6 @@
                                 <option th:if="${#lists.isEmpty(tiposDocumento)}" value="1">Cédula de Ciudadanía</option>
                                 <option th:if="${#lists.isEmpty(tiposDocumento)}" value="2">Cédula de Extranjería</option>
                                 <option th:if="${#lists.isEmpty(tiposDocumento)}" value="3">Pasaporte</option>
-
                             </select>
                             <div class="invalid-feedback">Selecciona un tipo de documento.</div>
                         </div>
@@ -239,60 +235,27 @@
                         <div class="col-md-6">
                             <label for="reg-nacimiento" class="form-label text-secondary small fw-bold">Fecha de Nacimiento *</label>
                             <input type="date" class="form-control form-control-dark" id="reg-nacimiento" name="fechaNacimiento" required>
-                            <div class="invalid-feedback">Debes ser mayor de edad para poder ingresar.</div>
+                            <div class="invalid-feedback">Debes tener entre 18 y 120 años.</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="reg-password"
-                                   class="form-label text-secondary small fw-bold">
-                                Contraseña Segura *
-                            </label>
-
+                            <label for="reg-password" class="form-label text-secondary small fw-bold">Contraseña Segura *</label>
                             <div class="input-group has-validation">
-                                <input type="password"
-                                       class="form-control form-control-dark"
-                                       id="reg-password"
-                                       name="password"
-                                       minlength="6"
-                                       placeholder="Mínimo 6 caracteres"
-                                       required>
-
-                                <button type="button"
-                                        class="btn btn-outline-secondary"
-                                        id="toggleRegPassword"
-                                        aria-label="Mostrar contraseña">
-                                    <i class="bi bi-eye" id="regEyeIcon"></i>
-                                </button>
-
-                                <div class="invalid-feedback">
-                                    La contraseña debe tener mínimo 6 caracteres.
-                                </div>
+                                <input type="password" class="form-control form-control-dark" id="reg-password" name="password"
+                                       minlength="8" maxlength="100" placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                                <button class="btn btn-outline-secondary" type="button" id="toggleRegPassword" aria-label="Mostrar contraseña"><i class="bi bi-eye" id="regEyeIcon"></i></button>
+                                <div class="invalid-feedback" id="regPasswordFeedback">La contraseña debe tener mínimo 8 caracteres, una mayúscula y un carácter especial.</div>
                             </div>
+                            <div class="form-text text-secondary">Mínimo 8 caracteres, una mayúscula y un símbolo (ej. !, @, #).</div>
                         </div>
 
                         <div class="col-md-6">
-                            <label for="reg-confirmPassword"
-                                   class="form-label text-secondary small fw-bold">
-                                Confirmar Contraseña *
-                            </label>
-
+                            <label for="reg-confirmPassword" class="form-label text-secondary small fw-bold">Confirmar Contraseña *</label>
                             <div class="input-group has-validation">
-                                <input type="password"
-                                       class="form-control form-control-dark"
-                                       id="reg-confirmPassword"
-                                       placeholder="Repite tu contraseña"
-                                       required>
-
-                                <button type="button"
-                                        class="btn btn-outline-secondary"
-                                        id="toggleRegConfirmPassword"
-                                        aria-label="Mostrar contraseña">
-                                    <i class="bi bi-eye" id="regConfirmEyeIcon"></i>
-                                </button>
-
-                                <div class="invalid-feedback" id="confirmFeedback">
-                                    Las contraseñas no coinciden.
-                                </div>
+                                <input type="password" class="form-control form-control-dark" id="reg-confirmPassword"
+                                       placeholder="Repite tu contraseña" autocomplete="new-password" required>
+                                <button class="btn btn-outline-secondary" type="button" id="toggleRegConfirmPassword" aria-label="Mostrar contraseña"><i class="bi bi-eye" id="regConfirmEyeIcon"></i></button>
+                                <div class="invalid-feedback" id="confirmFeedback">Las contraseñas no coinciden.</div>
                             </div>
                         </div>
 
