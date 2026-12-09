@@ -141,6 +141,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     document.getElementById(id).value = json.data[clave] || '';
                 }
                 document.getElementById('perfil-password').value = '';
+                    document.getElementById('perfil-password-actual').value = '';
+                    document.getElementById('perfil-password-confirmar').value = '';
                 perfilCargado = true;
             } catch (err) {
                 console.error(err);
@@ -158,7 +160,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const payload = {
                 nombre: document.getElementById('perfil-nombre').value.trim(),
                 apellido: document.getElementById('perfil-apellido').value.trim(),
-                numeroDocumento: document.getElementById('perfil-numdoc').value.trim(),
+                passwordActual: document.getElementById('perfil-password-actual').value,
+                    confirmarPassword: document.getElementById('perfil-password-confirmar').value,
                 password: document.getElementById('perfil-password').value
             };
             try {

@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const data = await response.json();
                 if (response.ok && data.success) {
-                    await notificarUsuario('exito', '¡Solicitud exitosa!', 'Tu solicitud de stock ha sido registrada correctamente.', modalSolicitudEl);
+                    await notificarUsuario('exito', '¡Solicitud exitosa!', 'Tu solicitud está pendiente de aprobación. El stock se descontará únicamente al aprobarla.', modalSolicitudEl);
                     if (modalSolicitud) modalSolicitud.hide();
                     window.location.reload();
                 } else {
@@ -282,6 +282,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (elApellido) elApellido.value = json.data.apellido || '';
                     if (elNumDoc) elNumDoc.value = json.data.numeroDocumento || '';
                     if (elPass) elPass.value = '';
+                    document.getElementById('perfil-password-actual').value = '';
+                    document.getElementById('perfil-password-confirmar').value = '';
                 }
             } catch (err) {
                 console.error('Error cargando perfil:', err);
@@ -297,7 +299,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const payload = {
                     nombre: document.getElementById('perfil-nombre').value.trim(),
                     apellido: document.getElementById('perfil-apellido').value.trim(),
-                    numeroDocumento: document.getElementById('perfil-numdoc').value.trim(),
+                    passwordActual: document.getElementById('perfil-password-actual').value,
+                    confirmarPassword: document.getElementById('perfil-password-confirmar').value,
                     password: document.getElementById('perfil-password').value
                 };
 

@@ -35,6 +35,9 @@ public class SolicitudService {
     @Autowired
     private InventarioRepository inventarioRepository;
 
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
     @Autowired
     private HistorialCambiosRepository historialCambiosRepository;
 
@@ -87,18 +90,13 @@ public class SolicitudService {
         Producto producto = productoRepository.findById(productoId)
                 .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado con ID: " + productoId));
 
+        if (!Boolean.TRUE.equals(producto.getEstado())) throw new IllegalArgumentException("El producto no está activo.");
         Inventario inv = producto.getInventario();
         int stockActual = (inv != null && inv.getStock() != null) ? inv.getStock() : 0;
 
         if (stockActual < cantidad) {
             throw new IllegalArgumentException("No hay stock suficiente para realizar la solicitud. Stock disponible: " + stockActual);
         }
-
-        // Descontar inmediatamente del stock del inventario
-        int stockNuevo = stockActual - cantidad;
-        inv.setStock(stockNuevo);
-        inv.setFechaActualizacion(LocalDateTime.now());
-        inventarioRepository.save(inv);
 
         // Crear la solicitud
         Solicitud sol = new Solicitud();
@@ -111,59 +109,41 @@ public class SolicitudService {
 
         Solicitud guardada = solicitudRepository.save(sol);
 
-        // Registro de auditoría
-        try {
-            HistorialCambios hist = new HistorialCambios();
-            hist.setProducto(producto);
-            hist.setUsuario(usuario);
-            hist.setAccion("DESCUENTO_STOCK_SOLICITUD");
-            hist.setStockAnterior(stockActual);
-            hist.setStockNuevo(stockNuevo);
-            hist.setCantidadModificada(-cantidad);
-            hist.setDescripcion("Descuento de stock por Solicitud #" + guardada.getIdSolicitud() + " de " + usuario.getEmail());
-            hist.setFechaHora(LocalDateTime.now());
-            historialCambiosRepository.save(hist);
-        } catch (Exception ignored) {}
-
         return convertirADTO(guardada);
     }
 
     @Transactional
-    public SolicitudDTO actualizarEstado(Integer idSolicitud, String nuevoEstado, String emailEjecutor) {
-        Solicitud sol = solicitudRepository.findById(idSolicitud)
+    public SolicitudDTO actualizarEstado(Integer idSolicitud, String nuevoEstado, String emailEjecutor, boolean esAdmin) {
+        Solicitud sol = solicitudRepository.bloquearPorId(idSolicitud)
                 .orElseThrow(() -> new IllegalArgumentException("Solicitud no encontrada con ID: " + idSolicitud));
-
-        String estadoAnterior = sol.getEstado();
-        String estadoUpper = nuevoEstado.toUpperCase();
-        sol.setEstado(estadoUpper);
-
-        // Si se rechaza una solicitud que estaba pendiente, devolvemos el stock al inventario
-        if ("RECHAZADA".equals(estadoUpper) && "PENDIENTE".equals(estadoAnterior)) {
+        if (!esAdmin && (sol.getProveedor() == null || !emailEjecutor.equalsIgnoreCase(sol.getProveedor().getCorreoProveedor())))
+            throw new org.springframework.security.access.AccessDeniedException("Solicitud de otro proveedor");
+        String estadoUpper = nuevoEstado.toUpperCase(java.util.Locale.ROOT);
+        if (!"APROBADA".equals(estadoUpper) && !"RECHAZADA".equals(estadoUpper))
+            throw new IllegalArgumentException("Estado no permitido.");
+        if (!"PENDIENTE".equals(sol.getEstado()))
+            throw new IllegalArgumentException("La solicitud ya fue resuelta.");
+        if ("APROBADA".equals(estadoUpper)) {
             Producto prod = sol.getProducto();
-            if (prod != null && prod.getInventario() != null) {
-                Inventario inv = prod.getInventario();
-                int stockPrev = (inv.getStock() != null) ? inv.getStock() : 0;
-                int nuevoStock = stockPrev + sol.getCantidad();
-                inv.setStock(nuevoStock);
-                inv.setFechaActualizacion(LocalDateTime.now());
-                inventarioRepository.save(inv);
-
-                // Auditoría de reintegro de stock
-                try {
-                    HistorialCambios hist = new HistorialCambios();
-                    hist.setProducto(prod);
-                    Usuario ejecutor = usuarioRepository.findByEmailIgnoreCase(emailEjecutor).orElse(sol.getUsuario());
-                    hist.setUsuario(ejecutor);
-                    hist.setAccion("REINTEGRO_STOCK_RECHAZO");
-                    hist.setStockAnterior(stockPrev);
-                    hist.setStockNuevo(nuevoStock);
-                    hist.setCantidadModificada(sol.getCantidad());
-                    hist.setDescripcion("Reintegro de stock por Rechazo de Solicitud #" + sol.getIdSolicitud());
-                    hist.setFechaHora(LocalDateTime.now());
-                    historialCambiosRepository.save(hist);
-                } catch (Exception ignored) {}
-            }
+            Inventario inv = prod.getInventario();
+            if (!Boolean.TRUE.equals(prod.getEstado()) || inv == null || sol.getCantidad() == null || sol.getCantidad() <= 0)
+                throw new IllegalArgumentException("Producto o cantidad no disponible.");
+            if (inventarioRepository.descontarSiDisponible(inv.getIdInventario(), sol.getCantidad(), LocalDateTime.now()) != 1)
+                throw new IllegalArgumentException("Stock insuficiente para aprobar esta solicitud. Continúa pendiente.");
+            entityManager.refresh(inv);
+            int stockNuevo = inv.getStock();
+            HistorialCambios hist = new HistorialCambios();
+            hist.setProducto(prod);
+            hist.setUsuario(usuarioRepository.findByEmailIgnoreCase(emailEjecutor).orElseThrow());
+            hist.setAccion("DESCUENTO_STOCK_APROBACION");
+            hist.setStockAnterior(stockNuevo + sol.getCantidad());
+            hist.setStockNuevo(stockNuevo);
+            hist.setCantidadModificada(-sol.getCantidad());
+            hist.setDescripcion("Retiro aprobado por Solicitud #" + sol.getIdSolicitud());
+            hist.setFechaHora(LocalDateTime.now());
+            historialCambiosRepository.save(hist);
         }
+        sol.setEstado(estadoUpper);
 
         Solicitud guardada = solicitudRepository.save(sol);
         return convertirADTO(guardada);

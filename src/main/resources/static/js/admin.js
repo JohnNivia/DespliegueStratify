@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('edit-user-apellido').value = this.getAttribute('data-apellido');
             document.getElementById('edit-user-email').value = this.getAttribute('data-email');
             document.getElementById('edit-user-numdoc').value = this.getAttribute('data-numdoc');
-            document.getElementById('edit-user-pass').value = '';
+
 
             const tipoDoc = this.getAttribute('data-tipodoc');
             if (tipoDoc) document.getElementById('edit-user-tipodoc').value = tipoDoc;
@@ -335,10 +335,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 const payload = {
                     nombre: document.getElementById('edit-user-nombre').value.trim(),
                     apellido: document.getElementById('edit-user-apellido').value.trim(),
-                    numeroDocumento: document.getElementById('edit-user-numdoc').value.trim(),
+
                     tipoDocumentoId: parseInt(document.getElementById('edit-user-tipodoc').value),
-                    rolId: parseInt(document.getElementById('edit-user-rol').value),
-                    password: document.getElementById('edit-user-pass').value
+                    rolId: parseInt(document.getElementById('edit-user-rol').value)
                 };
 
                 try {
@@ -432,6 +431,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     document.getElementById('perfil-apellido').value = json.data.apellido || '';
                     document.getElementById('perfil-numdoc').value = json.data.numeroDocumento || '';
                     document.getElementById('perfil-password').value = '';
+                    document.getElementById('perfil-password-actual').value = '';
+                    document.getElementById('perfil-password-confirmar').value = '';
                 }
             } catch (err) {
                 console.error('Error cargando perfil:', err);
@@ -448,7 +449,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const payload = {
                         nombre: document.getElementById('perfil-nombre').value.trim(),
                         apellido: document.getElementById('perfil-apellido').value.trim(),
-                        numeroDocumento: document.getElementById('perfil-numdoc').value.trim(),
+                        passwordActual: document.getElementById('perfil-password-actual').value,
+                    confirmarPassword: document.getElementById('perfil-password-confirmar').value,
                         password: document.getElementById('perfil-password').value
                     };
 

@@ -163,7 +163,8 @@ public class UsuarioRestController {
         String numeroDoc = (String) payload.get("numeroDocumento");
         String password = (String) payload.get("password");
 
-        UsuarioDTO actualizado = usuarioService.actualizarPerfil(authentication.getName(), nombre, apellido, numeroDoc, password);
+        UsuarioDTO actualizado = usuarioService.actualizarPerfil(authentication.getName(), nombre, apellido, numeroDoc, password,
+                (String) payload.get("passwordActual"), (String) payload.get("confirmarPassword"));
         auditoria.registrar("EDITAR_PERFIL", "Usuario #" + actualizado.getIdUsuario());
         return ResponseEntity.ok(ApiResponse.ok("Perfil actualizado correctamente", actualizado));
     }

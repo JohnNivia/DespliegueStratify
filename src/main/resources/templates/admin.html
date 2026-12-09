@@ -678,10 +678,6 @@
                             <label class="form-label text-secondary small fw-bold">Correo Electrónico</label>
                             <input type="email" id="edit-user-email" class="form-control form-control-dark" readonly disabled>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label text-secondary small fw-bold">Nueva Contraseña (Opcional)</label>
-                            <input type="password" id="edit-user-pass" class="form-control form-control-dark" placeholder="Dejar en blanco para conservar actual">
-                        </div>
                         <div class="col-md-4">
                             <label class="form-label text-secondary small fw-bold">Tipo Documento</label>
                             <select id="edit-user-tipodoc" class="form-select form-select-dark">
@@ -690,7 +686,7 @@
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-secondary small fw-bold">N° Documento</label>
-                            <input type="text" id="edit-user-numdoc" class="form-control form-control-dark">
+                            <input type="text" id="edit-user-numdoc" class="form-control form-control-dark" readonly aria-readonly="true">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label text-secondary small fw-bold">Rol Asignado *</label>
@@ -739,11 +735,16 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-secondary small fw-bold">N° Documento</label>
-                        <input type="text" id="perfil-numdoc" class="form-control form-control-dark">
+                        <input type="text" id="perfil-numdoc" class="form-control form-control-dark" readonly aria-readonly="true">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-secondary small fw-bold">Cambiar Contraseña (Opcional)</label>
-                        <input type="password" id="perfil-password" class="form-control form-control-dark" placeholder="Dejar en blanco si no deseas cambiarla">
+                        <label class="form-label text-secondary small fw-bold" for="perfil-password-actual">Contraseña actual (solo para cambiar clave)</label>
+                        <div class="input-group"><input type="password" id="perfil-password-actual" class="form-control form-control-dark mb-3" autocomplete="current-password"><button type="button" class="btn btn-outline-secondary" aria-label="Mostrar u ocultar contraseña" onclick="const el=document.getElementById('perfil-password-actual'); el.type=el.type==='password'?'text':'password';"><i class="bi bi-eye"></i></button></div>
+                        <label class="form-label text-secondary small fw-bold" for="perfil-password">Nueva contraseña (opcional)</label>
+                        <div class="input-group"><input type="password" id="perfil-password" class="form-control form-control-dark" autocomplete="new-password" placeholder="Dejar en blanco si no deseas cambiarla"><button type="button" class="btn btn-outline-secondary" aria-label="Mostrar u ocultar contraseña" onclick="const el=document.getElementById('perfil-password'); el.type=el.type==='password'?'text':'password';"><i class="bi bi-eye"></i></button></div>
+                        <div class="form-text text-secondary">Mínimo 8 caracteres, una mayúscula y un carácter especial.</div>
+                        <label class="form-label text-secondary small fw-bold mt-3" for="perfil-password-confirmar">Confirmar nueva contraseña</label>
+                        <div class="input-group"><input type="password" id="perfil-password-confirmar" class="form-control form-control-dark" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary" aria-label="Mostrar u ocultar contraseña" onclick="const el=document.getElementById('perfil-password-confirmar'); el.type=el.type==='password'?'text':'password';"><i class="bi bi-eye"></i></button></div>
                     </div>
                     <div class="mt-4 pt-3 border-top border-secondary d-flex justify-content-end gap-2">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>

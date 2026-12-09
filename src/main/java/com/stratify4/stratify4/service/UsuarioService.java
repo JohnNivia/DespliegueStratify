@@ -221,7 +221,8 @@ public class UsuarioService {
 
         if (dto.getNombre() != null) u.setNombre(dto.getNombre().trim());
         if (dto.getApellido() != null) u.setApellido(dto.getApellido().trim());
-        if (dto.getNumeroDocumento() != null) u.setNumeroDocumento(dto.getNumeroDocumento().trim());
+        if (dto.getNumeroDocumento() != null && !java.util.Objects.equals(dto.getNumeroDocumento().trim(), u.getNumeroDocumento()))
+            throw new IllegalArgumentException("El número de documento no se puede modificar.");
         if (dto.getEstado() != null) u.setEstado(dto.getEstado());
 
         if (dto.getTipoDocumentoId() != null) {
@@ -231,7 +232,7 @@ public class UsuarioService {
             rolRepository.findById(dto.getRolId()).ifPresent(u::setRol);
         }
         if (nuevaPassword != null && !nuevaPassword.isBlank()) {
-            u.setPassword(passwordEncoder.encode(nuevaPassword));
+            throw new IllegalArgumentException("Cambia la contraseña desde tu perfil o mediante recuperación de clave.");
         }
 
         Usuario guardado = usuarioRepository.save(u);
@@ -239,16 +240,27 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioDTO actualizarPerfil(String email, String nombre, String apellido, String numeroDocumento, String nuevaPassword) {
+    public UsuarioDTO actualizarPerfil(String email, String nombre, String apellido, String numeroDocumento, String nuevaPassword, String passwordActual, String confirmarPassword) {
         Usuario u = buscarPorEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado: " + email));
 
         if (nombre != null && !nombre.isBlank()) u.setNombre(nombre.trim());
         if (apellido != null && !apellido.isBlank()) u.setApellido(apellido.trim());
-        if (numeroDocumento != null && !numeroDocumento.isBlank()) u.setNumeroDocumento(numeroDocumento.trim());
+        if (numeroDocumento != null && !java.util.Objects.equals(numeroDocumento.trim(), u.getNumeroDocumento()))
+            throw new IllegalArgumentException("El número de documento no se puede modificar.");
 
-        if (nuevaPassword != null && !nuevaPassword.isBlank()) {
+        if ((nuevaPassword != null && !nuevaPassword.isEmpty()) || (passwordActual != null && !passwordActual.isEmpty()) || (confirmarPassword != null && !confirmarPassword.isEmpty())) {
+            if (passwordActual == null || passwordActual.isEmpty() || !passwordEncoder.matches(passwordActual, u.getPassword()))
+                throw new IllegalArgumentException("La contraseña actual es incorrecta o no fue ingresada.");
+            if (nuevaPassword == null || nuevaPassword.length() < 8 || nuevaPassword.length() > 100
+                    || !nuevaPassword.matches("(?s)(?=.*\\p{Lu})(?=.*[\\p{P}\\p{S}]).*")
+                    || nuevaPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
+                throw new IllegalArgumentException("La nueva contraseña debe tener mínimo 8 caracteres, una mayúscula, un carácter especial y máximo 72 bytes.");
+            if (!nuevaPassword.equals(confirmarPassword))
+                throw new IllegalArgumentException("Las contraseñas nuevas no coinciden.");
             u.setPassword(passwordEncoder.encode(nuevaPassword));
+            u.setTokenRecuperacion(null);
+            u.setFechaExpiracionToken(null);
         }
 
         Usuario guardado = usuarioRepository.save(u);

@@ -60,7 +60,7 @@ public class SolicitudRestController {
         SolicitudDTO dto = solicitudService.crearSolicitud(productoId, cantidad, authentication.getName());
         auditoria.registrar("CREAR_SOLICITUD", "Producto #" + productoId + ", cantidad: " + cantidad);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Solicitud de reabastecimiento creada exitosamente", dto));
+                .body(ApiResponse.ok("Solicitud de retiro registrada; pendiente de aprobación", dto));
     }
 
     @Transactional
@@ -68,8 +68,11 @@ public class SolicitudRestController {
     public ResponseEntity<ApiResponse<SolicitudDTO>> actualizarEstado(@PathVariable Integer id,
                                                                       @RequestParam String estado,
                                                                       Authentication authentication) {
-        String email = (authentication != null) ? authentication.getName() : "Sistema";
-        SolicitudDTO actualizada = solicitudService.actualizarEstado(id, estado, email);
+        if (authentication == null) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        boolean esAdmin = authentication.getAuthorities().stream().anyMatch(a -> java.util.Set.of("ROLE_ADMIN", "ROLE_ADMINISTRADOR").contains(a.getAuthority().toUpperCase(java.util.Locale.ROOT)));
+        boolean esProveedor = authentication.getAuthorities().stream().anyMatch(a -> "ROLE_PROVEEDOR".equalsIgnoreCase(a.getAuthority()));
+        if (!esAdmin && !esProveedor) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        SolicitudDTO actualizada = solicitudService.actualizarEstado(id, estado, authentication.getName(), esAdmin);
         auditoria.registrar("CAMBIAR_ESTADO_SOLICITUD", "Solicitud #" + id + ": " + estado);
         return ResponseEntity.ok(ApiResponse.ok("Solicitud actualizada a: " + estado, actualizada));
     }
