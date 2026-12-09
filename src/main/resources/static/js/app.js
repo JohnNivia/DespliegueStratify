@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
         anterior.setDate(Math.min(hoy.getDate(), new Date(anterior.getFullYear(), anterior.getMonth() + 1, 0).getDate()) + 1);
         fecha.min = `${anterior.getFullYear()}-${String(anterior.getMonth() + 1).padStart(2, '0')}-${String(anterior.getDate()).padStart(2, '0')}`;
         fecha.setCustomValidity(fecha.value && (fecha.value < fecha.min || fecha.value > fecha.max)
-            ? 'Debes tener entre 18 y 120 años.' : '');
+            ? 'Debes ser mayor de 18 años o ingrese una fecha valida' : '');
         const pass = registro.querySelector('#reg-password');
         const clave = pass.value;
         const cumple = clave.length >= 8 && /\p{Lu}/u.test(clave) && /[\p{P}\p{S}]/u.test(clave);
