@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', function () {
         anterior.setDate(Math.min(hoy.getDate(), new Date(anterior.getFullYear(), anterior.getMonth() + 1, 0).getDate()) + 1);
         fecha.min = `${anterior.getFullYear()}-${String(anterior.getMonth() + 1).padStart(2, '0')}-${String(anterior.getDate()).padStart(2, '0')}`;
         fecha.setCustomValidity(fecha.value && (fecha.value < fecha.min || fecha.value > fecha.max)
-            ? 'Debes ser mayor de 18 años o ingrese una fecha valida' : '');
+            ? 'Debes tener entre 18 y 120 años.' : '');
         const pass = registro.querySelector('#reg-password');
         const clave = pass.value;
         const cumple = clave.length >= 8 && /\p{Lu}/u.test(clave) && /[\p{P}\p{S}]/u.test(clave);
@@ -193,15 +193,27 @@ document.addEventListener('DOMContentLoaded', function () {
             const prodId = this.getAttribute('data-id');
             const prodCodigo = this.getAttribute('data-codigo');
             const prodNombre = this.getAttribute('data-nombre');
+            const stockRaw = this.getAttribute('data-stock');
+            const stock = stockRaw !== null && stockRaw.trim() !== '' ? Number(stockRaw) : NaN;
+            const stockValido = Number.isSafeInteger(stock) && stock >= 0;
 
             const idInput = document.getElementById('sol-prod-id');
             const nombreInput = document.getElementById('sol-prod-nombre');
             const cantInput = document.getElementById('sol-cantidad');
+            const stockInput = document.getElementById('sol-prod-stock-disp');
+            const submitBtn = modalSolicitudEl?.querySelector('button[type=submit]');
+            if (stockInput) stockInput.value = stockValido ? String(stock) : 'No disponible';
+            if (submitBtn) submitBtn.disabled = !stockValido || stock === 0;
 
             if (idInput && nombreInput) {
                 idInput.value = prodId;
                 nombreInput.value = prodCodigo + ' - ' + prodNombre;
-                if (cantInput) cantInput.value = '10';
+                if (cantInput) {
+                    cantInput.disabled = !stockValido || stock === 0;
+                    if (stockValido) cantInput.max = String(stock);
+                    else cantInput.removeAttribute('max');
+                    cantInput.value = stockValido && stock > 0 ? String(Math.min(10, stock)) : '';
+                }
             }
 
             if (modalSolicitud) {
@@ -216,6 +228,11 @@ document.addEventListener('DOMContentLoaded', function () {
         formSolicitar.addEventListener('submit', async function (e) {
             e.preventDefault();
             if (formSolicitar.dataset.stfEnviando === 'true') return;
+            const cantidadInput = document.getElementById('sol-cantidad');
+            if (cantidadInput.disabled || !cantidadInput.checkValidity()) {
+                if (!cantidadInput.disabled) cantidadInput.reportValidity();
+                return;
+            }
             formSolicitar.dataset.stfEnviando = 'true';
             const prodId = document.getElementById('sol-prod-id').value;
             const cantidad = document.getElementById('sol-cantidad').value;
